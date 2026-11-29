@@ -3,6 +3,7 @@ name: Build ImmortalWrt for UTM
 on:
   workflow_dispatch:
 
+
 permissions:
   contents: read
 
@@ -15,6 +16,7 @@ jobs:
       BUILDER: immortalwrt-imagebuilder-24.10.7-armsr-armv8.Linux-x86_64.tar.zst
       OPENCLASH: luci-app-openclash_0.48.002_all.ipk
     steps:
+      - uses: actions/checkout@v4
       - name: Prepare build tools
         run: |
           sudo apt-get update
@@ -30,14 +32,18 @@ jobs:
       - name: Assemble ARM64 image
         working-directory: imagebuilder
         run: |
-          make image PROFILE=generic PACKAGES="-dnsmasq dnsmasq-full luci luci-compat luci-app-attendedsysupgrade luci-app-openclash kmod-tun kmod-nft-tproxy kmod-inet-diag" ROOTFS_PARTSIZE=512
+          mkdir -p files/etc/uci-defaults
+          install -m 755 ../firmware/utm/99-unifom-network files/etc/uci-defaults/99-unifom-network
+          packages="-dnsmasq dnsmasq-full luci luci-compat luci-app-attendedsysupgrade luci-app-openclash kmod-tun kmod-nft-tproxy kmod-inet-diag"
+          packages="$packages firewall4 dropbear uhttpd rpcd automount block-mount autocore default-settings-chn luci-app-firewall luci-app-package-manager luci-i18n-attendedsysupgrade-zh-cn luci-i18n-firewall-zh-cn luci-i18n-package-manager-zh-cn"
+          make image PROFILE=generic PACKAGES="$packages" FILES=files ROOTFS_PARTSIZE=512
       - name: Verify and stage artifacts
         run: |
           shopt -s nullglob
           files=(imagebuilder/bin/targets/armsr/armv8/*generic*.manifest)
           test "${#files[@]}" -eq 1
           grep -E '^luci-app-openclash - 0\.48\.002$' "${files[0]}"
-          for package in dnsmasq-full kmod-tun kmod-nft-tproxy kmod-inet-diag; do
+          for package in dnsmasq-full kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear uhttpd rpcd automount block-mount autocore luci-app-attendedsysupgrade luci-app-firewall luci-app-package-manager; do
             grep -F "$package - " "${files[0]}"
           done
           images=(imagebuilder/bin/targets/armsr/armv8/*generic-ext4-combined-efi.img.gz)

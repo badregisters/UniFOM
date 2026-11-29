@@ -1,0 +1,39 @@
+#!/bin/sh
+set -e
+
+# Leave an existing network intact when sysupgrade restores its settings.
+[ "$(uci -q get network.lan.ipaddr || true)" = '192.168.1.1' ] || exit 0
+[ -z "$(uci -q get network.lan.gateway || true)" ] || exit 0
+uci -q delete network.lan.dns || true
+
+uci batch <<'UCI'
+set network.lan.proto='static'
+set network.lan.ipaddr='10.0.1.254'
+set network.lan.netmask='255.255.255.0'
+set network.lan.gateway='10.0.1.1'
+add_list network.lan.dns='10.0.1.1'
+set dhcp.lan.ignore='1'
+set dhcp.lan.ra='disabled'
+set dhcp.lan.dhcpv6='disabled'
+set dhcp.lan.ndp='disabled'
+set openclash.config.stack_type='gvisor'
+set openclash.config.en_mode='fake-ip-tun'
+set openclash.config.ipv6_enable='0'
+UCI
+
+bridge=$(uci -q get network.lan.device || true)
+if [ "$bridge" = br-lan ]; then
+    for section in $(uci show network | sed -n 's/^network\.\([^=]*\)=device$/\1/p'); do
+        [ "$(uci -q get "network.$section.name" || true)" = br-lan ] || continue
+        uci -q delete "network.$section.ports" || true
+        uci add_list "network.$section.ports=eth0"
+    done
+else
+    uci set network.lan.device='eth0'
+fi
+uci -q delete network.lan.ifname || true
+for key in network.wan network.wan6 network.lan.ip6assign network.globals.ula_prefix network.lan.ip6hint; do
+    uci -q delete "$key" || true
+done
+for cfg in network dhcp openclash; do uci commit "$cfg"; done
+exit 0
