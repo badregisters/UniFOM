@@ -45,9 +45,13 @@ jobs:
           mkdir artifacts
           image="${images[0]}"
           cp "$image" "${files[0]}" artifacts/
-          gzip -dc "$image" > /tmp/utm-disk.img
           name=$(basename "$image" .img.gz)
-          qemu-img convert -f raw -O qcow2 /tmp/utm-disk.img "artifacts/$name.qcow2"
+          native="${image%.img.gz}.qcow2"
+          if test -f "$native.gz"; then
+            gzip -dc "$native.gz" > "artifacts/$name.qcow2"
+          else
+            cp "$native" "artifacts/$name.qcow2"
+          fi
           qemu-img check "artifacts/$name.qcow2"
           (cd artifacts && sha256sum -- * > SHA256SUMS)
       - uses: actions/upload-artifact@v4
