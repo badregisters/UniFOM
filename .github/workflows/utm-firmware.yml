@@ -1,0 +1,57 @@
+name: Build ImmortalWrt for UTM
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RELEASE: https://downloads.immortalwrt.org/releases/24.10.7/targets/armsr/armv8
+      BUILDER: immortalwrt-imagebuilder-24.10.7-armsr-armv8.Linux-x86_64.tar.zst
+      OPENCLASH: luci-app-openclash_0.48.002_all.ipk
+    steps:
+      - name: Prepare build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gawk gettext libncurses-dev python3 rsync unzip zstd qemu-utils
+      - name: Fetch official inputs
+        run: |
+          curl --fail --location --retry 3 "$RELEASE/$BUILDER" -o "$BUILDER"
+          echo "e812a98ac09d78845568601a0ac4676fe050dc781787731723eb0578e7ec0c96  $BUILDER" | sha256sum -c -
+          mkdir imagebuilder
+          tar --zstd -xf "$BUILDER" -C imagebuilder --strip-components=1
+          mkdir -p imagebuilder/packages
+          curl --fail --location --retry 3 "https://github.com/vernesong/OpenClash/releases/download/v0.48.002/$OPENCLASH" -o "imagebuilder/packages/$OPENCLASH"
+      - name: Assemble ARM64 image
+        working-directory: imagebuilder
+        run: |
+          make image PROFILE=generic PACKAGES="-dnsmasq dnsmasq-full luci luci-compat luci-app-attendedsysupgrade luci-app-openclash kmod-tun kmod-nft-tproxy kmod-inet-diag" ROOTFS_PARTSIZE=512
+      - name: Verify and stage artifacts
+        run: |
+          shopt -s nullglob
+          files=(imagebuilder/bin/targets/armsr/armv8/*generic*.manifest)
+          test "${#files[@]}" -eq 1
+          grep -E '^luci-app-openclash - 0\.48\.002$' "${files[0]}"
+          for package in dnsmasq-full kmod-tun kmod-nft-tproxy kmod-inet-diag; do
+            grep -F "$package - " "${files[0]}"
+          done
+          images=(imagebuilder/bin/targets/armsr/armv8/*generic-ext4-combined-efi.img.gz)
+          test "${#images[@]}" -eq 1
+          mkdir artifacts
+          image="${images[0]}"
+          cp "$image" "${files[0]}" artifacts/
+          gzip -dc "$image" > /tmp/utm-disk.img
+          name=$(basename "$image" .img.gz)
+          qemu-img convert -f raw -O qcow2 /tmp/utm-disk.img "artifacts/$name.qcow2"
+          qemu-img check "artifacts/$name.qcow2"
+          (cd artifacts && sha256sum -- * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: immortalwrt-24.10.7-utm-openclash
+          path: artifacts/
+          if-no-files-found: error
