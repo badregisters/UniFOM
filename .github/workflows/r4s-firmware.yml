@@ -32,16 +32,17 @@ jobs:
       - name: Build clean R4S base
         working-directory: imagebuilder
         run: |
-          packages="-dnsmasq dnsmasq-full luci luci-compat luci-app-attendedsysupgrade luci-app-openclash bash curl ip-full ruby ruby-yaml unzip kmod-tun kmod-nft-tproxy kmod-inet-diag"
+          packages="-dnsmasq dnsmasq-full luci luci-compat luci-app-attendedsysupgrade luci-app-openclash bash curl ip-full ruby ruby-yaml unzip kmod-tun kmod-nft-tproxy kmod-inet-diag luci-i18n-attendedsysupgrade-zh-cn luci-i18n-firewall-zh-cn luci-i18n-package-manager-zh-cn"
           make image PROFILE=friendlyarm_nanopi-r4s PACKAGES="$packages" ROOTFS_PARTSIZE=300
       - name: Verify and stage artifacts
         run: |
           shopt -s nullglob
           images=(imagebuilder/bin/targets/rockchip/armv8/*friendlyarm_nanopi-r4s-squashfs-sysupgrade.img.gz)
-          manifests=(imagebuilder/bin/targets/rockchip/armv8/*friendlyarm_nanopi-r4s.manifest)
+          manifests=(imagebuilder/bin/targets/rockchip/armv8/*.manifest)
+          ls -l imagebuilder/bin/targets/rockchip/armv8/
           test "${#images[@]}" = 1
           test "${#manifests[@]}" = 1
-          for package in apk-mbedtls dnsmasq-full luci-app-openclash kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear; do
+          for package in apk-openssl dnsmasq-full luci-app-openclash kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear; do
             grep -E "^$package " "${manifests[0]}"
           done
           mkdir artifacts
