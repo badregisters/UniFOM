@@ -1,7 +1,15 @@
-name: Build ImmortalWrt for NanoPi R4S
+name: Build ImmortalWrt for NanoPi R2S or R4S
 
 on:
   workflow_dispatch:
+    inputs:
+      board:
+        description: NanoPi board
+        type: choice
+        default: r4s
+        options:
+          - r4s
+          - r2s
 
 permissions:
   contents: read
@@ -14,6 +22,7 @@ jobs:
       RELEASE: https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8
       BUILDER: immortalwrt-imagebuilder-25.12.2-rockchip-armv8.Linux-x86_64.tar.zst
       OPENCLASH: luci-app-openclash-0.48.002.apk
+      BOARD: ${{ inputs.board }}
     steps:
       - uses: actions/checkout@v4
       - name: Prepare tools
@@ -29,15 +38,16 @@ jobs:
           mkdir -p imagebuilder/packages
           curl -fL --retry 3 "https://github.com/vernesong/OpenClash/releases/download/v0.48.002/$OPENCLASH" -o "imagebuilder/packages/$OPENCLASH"
           echo "f7ebbd43f9be15c5e6df26e5d0c03d50d0bb8f7fa4cc0d2c2bf048b08c0b155b  imagebuilder/packages/$OPENCLASH" | sha256sum -c -
-      - name: Build clean R4S base
+      - name: Build clean NanoPi base
         working-directory: imagebuilder
         run: |
           packages="-dnsmasq dnsmasq-full luci luci-compat luci-app-attendedsysupgrade luci-app-openclash bash curl ip-full ruby ruby-yaml unzip kmod-tun kmod-nft-tproxy kmod-inet-diag luci-i18n-attendedsysupgrade-zh-cn luci-i18n-firewall-zh-cn luci-i18n-package-manager-zh-cn"
-          make image PROFILE=friendlyarm_nanopi-r4s PACKAGES="$packages" ROOTFS_PARTSIZE=300
+          case "$BOARD" in r2s|r4s) ;; *) exit 1 ;; esac
+          make image PROFILE="friendlyarm_nanopi-$BOARD" PACKAGES="$packages" ROOTFS_PARTSIZE=300
       - name: Verify and stage artifacts
         run: |
           shopt -s nullglob
-          images=(imagebuilder/bin/targets/rockchip/armv8/*friendlyarm_nanopi-r4s-squashfs-sysupgrade.img.gz)
+          images=(imagebuilder/bin/targets/rockchip/armv8/*"friendlyarm_nanopi-$BOARD"-squashfs-sysupgrade.img.gz)
           manifests=(imagebuilder/bin/targets/rockchip/armv8/*.manifest)
           ls -l imagebuilder/bin/targets/rockchip/armv8/
           test "${#images[@]}" = 1
@@ -45,11 +55,15 @@ jobs:
           for package in apk-openssl dnsmasq-full luci-app-openclash kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear; do
             grep -E "^$package " "${manifests[0]}"
           done
+          case "$BOARD" in
+            r2s) grep -E '^kmod-usb-net-rtl8152 ' "${manifests[0]}" ;;
+            r4s) grep -E '^kmod-r8169 ' "${manifests[0]}" ;;
+          esac
           mkdir artifacts
           cp "${images[0]}" "${manifests[0]}" artifacts/
           (cd artifacts && sha256sum -- * > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: immortalwrt-25.12.2-r4s-clean-base
+          name: immortalwrt-25.12.2-${{ inputs.board }}-clean-base
           path: artifacts/
           if-no-files-found: error
