@@ -1,0 +1,54 @@
+name: Build ImmortalWrt for NanoPi R4S
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RELEASE: https://downloads.immortalwrt.org/releases/25.12.2/targets/rockchip/armv8
+      BUILDER: immortalwrt-imagebuilder-25.12.2-rockchip-armv8.Linux-x86_64.tar.zst
+      OPENCLASH: luci-app-openclash-0.48.002.apk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gawk gettext libncurses-dev python3 rsync unzip zstd
+      - name: Fetch pinned inputs
+        run: |
+          curl -fL --retry 3 "$RELEASE/$BUILDER" -o "$BUILDER"
+          echo "089862cb214e3a738a67fa02156489f4a0f71ea20b79c332f7e63443498de471  $BUILDER" | sha256sum -c -
+          mkdir imagebuilder
+          tar --zstd -xf "$BUILDER" -C imagebuilder --strip-components=1
+          mkdir -p imagebuilder/packages
+          curl -fL --retry 3 "https://github.com/vernesong/OpenClash/releases/download/v0.48.002/$OPENCLASH" -o "imagebuilder/packages/$OPENCLASH"
+          echo "f7ebbd43f9be15c5e6df26e5d0c03d50d0bb8f7fa4cc0d2c2bf048b08c0b155b  imagebuilder/packages/$OPENCLASH" | sha256sum -c -
+      - name: Build clean R4S base
+        working-directory: imagebuilder
+        run: |
+          packages="-dnsmasq dnsmasq-full luci luci-compat luci-app-attendedsysupgrade luci-app-openclash bash curl ip-full ruby ruby-yaml unzip kmod-tun kmod-nft-tproxy kmod-inet-diag"
+          make image PROFILE=friendlyarm_nanopi-r4s PACKAGES="$packages" ROOTFS_PARTSIZE=300
+      - name: Verify and stage artifacts
+        run: |
+          shopt -s nullglob
+          images=(imagebuilder/bin/targets/rockchip/armv8/*friendlyarm_nanopi-r4s-squashfs-sysupgrade.img.gz)
+          manifests=(imagebuilder/bin/targets/rockchip/armv8/*friendlyarm_nanopi-r4s.manifest)
+          test "${#images[@]}" = 1
+          test "${#manifests[@]}" = 1
+          for package in apk-mbedtls dnsmasq-full luci-app-openclash kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear; do
+            grep -E "^$package " "${manifests[0]}"
+          done
+          mkdir artifacts
+          cp "${images[0]}" "${manifests[0]}" artifacts/
+          (cd artifacts && sha256sum -- * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: immortalwrt-25.12.2-r4s-clean-base
+          path: artifacts/
+          if-no-files-found: error
