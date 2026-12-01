@@ -1,0 +1,56 @@
+name: Build ImmortalWrt 25.12 for UTM
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RELEASE: https://downloads.immortalwrt.org/releases/25.12.2/targets/armsr/armv8
+      BUILDER: immortalwrt-imagebuilder-25.12.2-armsr-armv8.Linux-x86_64.tar.zst
+      OPENCLASH: luci-app-openclash-0.48.002.apk
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gawk gettext libncurses-dev python3 rsync unzip zstd qemu-utils
+      - name: Fetch pinned inputs
+        run: |
+          curl -fL --retry 3 "$RELEASE/$BUILDER" -o "$BUILDER"
+          echo "a8c1ffda15e7d79854ff4afd711da3e7224e84945c79f03d80fc6cf48727cb9c  $BUILDER" | sha256sum -c -
+          mkdir imagebuilder
+          tar --zstd -xf "$BUILDER" -C imagebuilder --strip-components=1
+          mkdir -p imagebuilder/packages
+          curl -fL --retry 3 "https://github.com/vernesong/OpenClash/releases/download/v0.48.002/$OPENCLASH" -o "imagebuilder/packages/$OPENCLASH"
+          echo "f7ebbd43f9be15c5e6df26e5d0c03d50d0bb8f7fa4cc0d2c2bf048b08c0b155b  imagebuilder/packages/$OPENCLASH" | sha256sum -c -
+      - name: Build clean UTM base
+        working-directory: imagebuilder
+        run: |
+          packages="-dnsmasq dnsmasq-full luci luci-compat luci-app-attendedsysupgrade luci-app-openclash bash curl ip-full ruby ruby-yaml unzip kmod-tun kmod-nft-tproxy kmod-inet-diag"
+          packages="$packages firewall4 dropbear uhttpd rpcd automount block-mount autocore default-settings-chn luci-app-firewall luci-app-package-manager luci-i18n-attendedsysupgrade-zh-cn luci-i18n-firewall-zh-cn luci-i18n-package-manager-zh-cn"
+          make image PROFILE=generic PACKAGES="$packages" ROOTFS_PARTSIZE=512
+      - name: Verify and stage artifacts
+        run: |
+          shopt -s nullglob
+          images=(imagebuilder/bin/targets/armsr/armv8/*generic-ext4-combined-efi.img.gz)
+          manifests=(imagebuilder/bin/targets/armsr/armv8/*.manifest)
+          test "${#images[@]}" = 1
+          test "${#manifests[@]}" = 1
+          grep -E '^luci-app-openclash - 0\.48\.002$' "${manifests[0]}"
+          for package in apk-openssl dnsmasq-full kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear uhttpd rpcd automount block-mount autocore; do
+            grep -E "^$package - " "${manifests[0]}"
+          done
+          mkdir artifacts
+          cp "${images[0]}" "${manifests[0]}" artifacts/
+          (cd artifacts && sha256sum -- * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: immortalwrt-25.12.2-utm-clean-base
+          path: artifacts/
+          if-no-files-found: error
