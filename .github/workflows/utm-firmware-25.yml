@@ -69,12 +69,15 @@ jobs:
           test "${#images[@]}" = 1
           test "${#manifests[@]}" = 1
           grep -E '^luci-app-openclash - 0\.48\.002$' "${manifests[0]}"
-          for package in apk-openssl dnsmasq-full kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear uhttpd rpcd block-mount luci-app-attendedsysupgrade luci-app-firewall luci-app-package-manager; do
+          for package in dnsmasq-full kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear uhttpd rpcd block-mount luci-app-attendedsysupgrade luci-app-firewall luci-app-package-manager; do
             grep -E "^$package - " "${manifests[0]}"
           done
           if test "$DISTRIBUTION" = immortalwrt; then
+            grep -E '^apk-openssl - ' "${manifests[0]}"
             grep -E '^automount - ' "${manifests[0]}"
             grep -E '^autocore - ' "${manifests[0]}"
+          else
+            grep -E '^apk-mbedtls - ' "${manifests[0]}"
           fi
           mkdir artifacts
           cp "${images[0]}" "${manifests[0]}" artifacts/
