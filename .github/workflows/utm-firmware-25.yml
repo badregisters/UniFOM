@@ -1,7 +1,15 @@
-name: Build ImmortalWrt 25.12 for UTM
+name: Build OpenWrt or ImmortalWrt 25.12 for UTM
 
 on:
   workflow_dispatch:
+    inputs:
+      distribution:
+        description: Firmware distribution
+        type: choice
+        default: immortalwrt
+        options:
+          - immortalwrt
+          - openwrt
 
 permissions:
   contents: read
@@ -11,8 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      RELEASE: https://downloads.immortalwrt.org/releases/25.12.2/targets/armsr/armv8
-      BUILDER: immortalwrt-imagebuilder-25.12.2-armsr-armv8.Linux-x86_64.tar.zst
+      DISTRIBUTION: ${{ inputs.distribution }}
       OPENCLASH: luci-app-openclash-0.48.002.apk
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +29,22 @@ jobs:
           sudo apt-get install -y build-essential gawk gettext libncurses-dev python3 rsync unzip zstd qemu-utils
       - name: Fetch pinned inputs
         run: |
+          case "$DISTRIBUTION" in
+            immortalwrt)
+              version=25.12.2
+              builder_hash=a8c1ffda15e7d79854ff4afd711da3e7224e84945c79f03d80fc6cf48727cb9c
+              ;;
+            openwrt)
+              version=25.12.6
+              builder_hash=3d0128148395314c510fe7adfc5996cecec51f3011ea2acc560a9c21772301cf
+              ;;
+            *) exit 1 ;;
+          esac
+          RELEASE="https://downloads.$DISTRIBUTION.org/releases/$version/targets/armsr/armv8"
+          BUILDER="$DISTRIBUTION-imagebuilder-$version-armsr-armv8.Linux-x86_64.tar.zst"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
           curl -fL --retry 3 "$RELEASE/$BUILDER" -o "$BUILDER"
-          echo "a8c1ffda15e7d79854ff4afd711da3e7224e84945c79f03d80fc6cf48727cb9c  $BUILDER" | sha256sum -c -
+          echo "$builder_hash  $BUILDER" | sha256sum -c -
           mkdir imagebuilder
           tar --zstd -xf "$BUILDER" -C imagebuilder --strip-components=1
           mkdir -p imagebuilder/packages
@@ -33,7 +54,12 @@ jobs:
         working-directory: imagebuilder
         run: |
           packages="-dnsmasq dnsmasq-full luci luci-compat luci-app-attendedsysupgrade luci-app-openclash bash curl ip-full ruby ruby-yaml unzip kmod-tun kmod-nft-tproxy kmod-inet-diag"
-          packages="$packages firewall4 dropbear uhttpd rpcd automount block-mount autocore default-settings-chn luci-app-firewall luci-app-package-manager luci-i18n-attendedsysupgrade-zh-cn luci-i18n-firewall-zh-cn luci-i18n-package-manager-zh-cn"
+          packages="$packages firewall4 dropbear uhttpd rpcd block-mount luci-app-firewall luci-app-package-manager luci-i18n-base-zh-cn luci-i18n-attendedsysupgrade-zh-cn luci-i18n-firewall-zh-cn luci-i18n-package-manager-zh-cn"
+          if test "$DISTRIBUTION" = immortalwrt; then
+            packages="$packages automount autocore default-settings-chn"
+          else
+            packages="$packages blkid e2fsprogs partx-utils kmod-fs-exfat kmod-fs-ntfs3 kmod-usb-storage kmod-usb-storage-extras kmod-usb-storage-uas"
+          fi
           make image PROFILE=generic PACKAGES="$packages" ROOTFS_PARTSIZE=512
       - name: Verify and stage artifacts
         run: |
@@ -43,14 +69,18 @@ jobs:
           test "${#images[@]}" = 1
           test "${#manifests[@]}" = 1
           grep -E '^luci-app-openclash - 0\.48\.002$' "${manifests[0]}"
-          for package in apk-openssl dnsmasq-full kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear uhttpd rpcd automount block-mount autocore; do
+          for package in apk-openssl dnsmasq-full kmod-tun kmod-nft-tproxy kmod-inet-diag firewall4 dropbear uhttpd rpcd block-mount luci-app-attendedsysupgrade luci-app-firewall luci-app-package-manager; do
             grep -E "^$package - " "${manifests[0]}"
           done
+          if test "$DISTRIBUTION" = immortalwrt; then
+            grep -E '^automount - ' "${manifests[0]}"
+            grep -E '^autocore - ' "${manifests[0]}"
+          fi
           mkdir artifacts
           cp "${images[0]}" "${manifests[0]}" artifacts/
           (cd artifacts && sha256sum -- * > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: immortalwrt-25.12.2-utm-clean-base
+          name: ${{ inputs.distribution }}-${{ env.VERSION }}-utm-clean-base
           path: artifacts/
           if-no-files-found: error
