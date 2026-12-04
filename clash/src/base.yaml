@@ -192,6 +192,10 @@ rules:
   - RULE-SET,UnBan,🎯 全球直连 # 解除曾被 BanAD 误杀的正常域名
 
   # === game platform and auth API intercepts ===
+  - GEOSITE,playstation,🎮 游戏平台 # PlayStation Network # [Mihomo]
+  - GEOSITE,xbox,🎮 游戏平台 # Xbox before Microsoft # [Mihomo]
+  - GEOSITE,nintendo,🎮 游戏平台 # Nintendo Switch # [Mihomo]
+  - GEOSITE,rockstar,🎮 游戏平台 # Rockstar services # [Mihomo]
   # Activision (CODM, etc.)
   - DOMAIN-SUFFIX,activision.com,🎮 游戏平台
   - DOMAIN-SUFFIX,callofduty.com,🎮 游戏平台
