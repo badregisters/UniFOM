@@ -278,8 +278,7 @@ def inject_clash(content, providers, platform, shared=False):
     if platform == 'mihomo':
         general_economy = r'实验性|(?:^|[^.0-9])1x|流媒体'
         economy_filter = (
-            r'(?i)^(?:👥 .*?(?<![.0-9])1x(?![.0-9a-z])|'
-            r'(?!(?:👥|💔) ).*(?:' + general_economy + r')|'
+            r'(?i)^(?:(?!(?:👥|💔) ).*(?:' + general_economy + r')|'
             r'💔 .*流媒体)'
         )
         for name, prefix in (('FlowerCloud', '🌹 '), ('oixCloud', '🕳️ '),
@@ -306,7 +305,7 @@ def inject_clash(content, providers, platform, shared=False):
         shared_use = ', '.join(providers)
         regular_use = ', '.join(name for name in providers
                                if shared or name not in ('LiangXin', 'Maying'))
-        economy_use = ', '.join(name for name in providers if name != 'oixCloud')
+        economy_use = ', '.join(name for name in providers if name not in ('oixCloud', 'Maying'))
         content = content.replace('[__USE_regional__]', f'[{regular_use}]')
         content = content.replace('[__USE_manual__]',   f'[{shared_use}]')
         content = content.replace('[__USE_economy__]',  f'[{economy_use}]')
