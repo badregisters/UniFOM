@@ -284,8 +284,8 @@ def inject_clash(content, providers, platform, shared=False):
             if 'oixCloud' in providers else ''
         )
         general_exclusions = '👥|💔|🕳️' if oix_fusion else '👥|💔'
-        maying_region = '' if shared else r'(?!.*(?:美国|🇺🇸|United States|\bUS\b))'
-        maying_blocked = '' if shared else r'(?!.*\bV301U\b)'
+        maying_region = r'(?!.*(?:美国|🇺🇸|United States|\bUS\b))'
+        maying_blocked = r'(?!.*\bV301U\b)'
         maying_filter = rf'👥 {maying_region}{maying_blocked}.*?(?<![.0-9])1x(?![.0-9a-z])'
         economy_filter = (
             rf'(?i)^(?:{maying_filter}|'
