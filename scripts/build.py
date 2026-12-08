@@ -270,6 +270,23 @@ def flatten_shared_groups(content):
     )
     return pattern.sub(lambda _: SHARED_PROVIDER_GROUPS, content)
 
+def tested_media_filters():
+    """Exact node names with matching YouTube Premium region in the 2026-12-09 test."""
+    maying_regions = (
+        ('HK', '🇭🇰', (*range(302, 311), *range(401, 411))),
+        ('JP', '🇯🇵', (*range(332, 336), *range(432, 436))),
+        ('SG', '🇸🇬', (*range(350, 354), *range(450, 454))),
+    )
+    maying = '|'.join(
+        re.escape(f'{flag} V{number}U-1X-BGP-{region}-NF')
+        for region, flag, numbers in maying_regions for number in numbers
+    )
+    liangxin = '|'.join(re.escape(name + '|BGP|流媒体') for name in (
+        '🇯🇵日本专线01', '🇯🇵日本专线02', '🇯🇵日本专线04', '🇨🇳台湾高速02',
+    ))
+    return rf'👥 (?:{maying})$', rf'💔 (?:{liangxin})$'
+
+
 def inject_clash(content, providers, platform, shared=False):
     """Replace all generation markers in base.yaml content."""
     if platform == 'mihomo':
@@ -284,14 +301,11 @@ def inject_clash(content, providers, platform, shared=False):
             if 'oixCloud' in providers else ''
         )
         general_exclusions = '👥|💔|🕳️' if oix_fusion else '👥|💔'
-        maying_region = r'(?!.*(?:美国|🇺🇸|United States|\bUS\b))'
-        maying_blocked = r'(?!.*\bV301U\b)'
-        maying_filter = rf'👥 {maying_region}{maying_blocked}.*?(?<![.0-9])1x(?![.0-9a-z])'
+        maying_filter, liangxin_filter = tested_media_filters()
         economy_filter = (
             rf'(?i)^(?:{maying_filter}|'
             + oix_fusion + rf'(?!(?:{general_exclusions}) ).*(?:' + general_economy + r')|'
-            r'💔 (?=.*流媒体).*(?:香港|🇭🇰|Hong[ -]?Kong|\bHK\b|日本|🇯🇵|Japan|\bJP\b|'
-            r'台湾|🇹🇼|Taiwan|\bTW\b|新加坡|狮城|🇸🇬|Singapore|\bSG\b))'
+            + liangxin_filter + ')'
         )
         for name, prefix in (('FlowerCloud', '🌹 '), ('oixCloud', '🕳️ '),
                              ('Maying', '👥 '), ('LiangXin', '💔 ')):
