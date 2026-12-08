@@ -277,9 +277,11 @@ def inject_clash(content, providers, platform, shared=False):
     economy_filter = r'实验性|(?i)(^|[^.0-9])1x|流媒体'
     if platform == 'mihomo':
         general_economy = r'实验性|(?:^|[^.0-9])1x|流媒体'
+        oix_fusion = r'(?!(?:🌹|👥|💔) ).*\bFusion\b|' if 'oixCloud' in providers else ''
+        general_exclusions = '👥|💔|🕳️' if oix_fusion else '👥|💔'
         economy_filter = (
             r'(?i)^(?:👥 .*?(?<![.0-9])1x(?![.0-9a-z])|'
-            r'🕳️ .*|(?!(?:👥|💔) ).*(?:' + general_economy + r')|'
+            + oix_fusion + rf'(?!(?:{general_exclusions}) ).*(?:' + general_economy + r')|'
             r'💔 .*(?:香港|🇭🇰|Hong[ -]?Kong|\bHK\b|日本|🇯🇵|Japan|\bJP\b))'
         )
         for name, prefix in (('FlowerCloud', '🌹 '), ('oixCloud', '🕳️ '),
