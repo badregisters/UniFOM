@@ -280,7 +280,7 @@ def inject_clash(content, providers, platform, shared=False):
         economy_filter = (
             r'(?i)^(?:👥 .*?(?<![.0-9])1x(?![.0-9a-z])|'
             r'🕳️ .*Fusion|(?!(?:👥|💔) ).*(?:' + general_economy + r')|'
-            r'💔 (?=.*(?:香港|🇭🇰|Hong[ -]?Kong|\bHK\b|日本|🇯🇵|Japan|\bJP\b)).*流媒体)'
+            r'💔 .*(?:香港|🇭🇰|Hong[ -]?Kong|\bHK\b|日本|🇯🇵|Japan|\bJP\b))'
         )
         for name, prefix in (('FlowerCloud', '🌹 '), ('oixCloud', '🕳️ '),
                              ('Maying', '👥 '), ('LiangXin', '💔 ')):

@@ -49,7 +49,7 @@
 | 🚀 节点选择 | select | 主入口，手动选择或委托子组 |
 | 📡 自动测速 | url-test 50ms | `regional` 标签机场节点中最优选 |
 | 🎛️ 手动切换 | select | 全量节点手动选 |
-| 🎬 影音节点 | url-test | OC 仅限香港、台湾、日本、新加坡、美国；魅影只匹配 1X，良心云只匹配香港、日本的“流媒体”，oixCloud 额外匹配 Fusion |
+| 🎬 影音节点 | url-test | OC 仅限香港、台湾、日本、新加坡、美国；魅影只匹配 1X，良心云仅限香港、日本且不限制关键词，oixCloud 额外匹配 Fusion |
 | 🚄 Speedtest | select | 测速专用，默认直连（避免节点带宽干扰读数） |
 | 🐟 漏网之鱼 | select | 未匹配流量的最终 fallback |
 | 🎯 全球直连 | select | 强制直连 |
