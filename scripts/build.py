@@ -280,7 +280,7 @@ def inject_clash(content, providers, platform, shared=False):
         economy_filter = (
             r'(?i)^(?:👥 .*?(?<![.0-9])1x(?![.0-9a-z])|'
             r'🕳️ .*Fusion|(?!(?:👥|💔) ).*(?:' + general_economy + r')|'
-            r'💔 .*流媒体)'
+            r'💔 (?=.*(?:香港|🇭🇰|Hong[ -]?Kong|\bHK\b|日本|🇯🇵|Japan|\bJP\b)).*流媒体)'
         )
         for name, prefix in (('FlowerCloud', '🌹 '), ('oixCloud', '🕳️ '),
                              ('Maying', '👥 '), ('LiangXin', '💔 ')):
@@ -332,7 +332,7 @@ def guard_group_regions(content, shared=False):
             if group.get('use'):
                 current = group.get('filter', '').replace('(?i)', '')
                 region_guard = rf'(?=.*(?:{region_filter}))'
-                if group['name'] == '💰 省流节点':
+                if group['name'] == '🎬 影音节点':
                     economy_regions = ECONOMY_REGION_FILTER.removeprefix('(?i)')
                     region_guard = rf'(?=.*{economy_regions})'
                 elif not shared and group['name'] == '🎛️ 手动切换':
