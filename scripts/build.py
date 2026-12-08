@@ -285,7 +285,8 @@ def inject_clash(content, providers, platform, shared=False):
         )
         general_exclusions = '👥|💔|🕳️' if oix_fusion else '👥|💔'
         maying_region = '' if shared else r'(?!.*(?:美国|🇺🇸|United States|\bUS\b))'
-        maying_filter = rf'👥 {maying_region}.*?(?<![.0-9])1x(?![.0-9a-z])'
+        maying_blocked = '' if shared else r'(?!.*\bV301U\b)'
+        maying_filter = rf'👥 {maying_region}{maying_blocked}.*?(?<![.0-9])1x(?![.0-9a-z])'
         economy_filter = (
             rf'(?i)^(?:{maying_filter}|'
             + oix_fusion + rf'(?!(?:{general_exclusions}) ).*(?:' + general_economy + r')|'
