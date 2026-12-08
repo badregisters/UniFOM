@@ -53,12 +53,12 @@ UNCOMMON_FILTER = (
     r'阿根廷|🇦🇷|Argentina|\bAR\b|喀麦隆|🇨🇲|Cameroon|\bCM\b|'
     r'冰岛|🇮🇸|Iceland|\bIS\b)'
 )
-PROVIDER_FILTER = (
+ECONOMY_REGION_FILTER = (
     r'(?i)(香港|🇭🇰|Hong[ -]?Kong|\bHK\b|美国|🇺🇸|United States|\bUS\b|'
     r'日本|🇯🇵|Japan|\bJP\b|台湾|🇹🇼|Taiwan|\bTW\b|'
-    r'新加坡|狮城|🇸🇬|Singapore|\bSG\b|英国|🇬🇧|United Kingdom|\bUK\b)'
-    + '|' + UNCOMMON_FILTER
+    r'新加坡|狮城|🇸🇬|Singapore|\bSG\b)'
 )
+PROVIDER_FILTER = ECONOMY_REGION_FILTER + r'|(英国|🇬🇧|United Kingdom|\bUK\b)|' + UNCOMMON_FILTER
 
 # Subscription metadata disguised as proxies. Keep this anchored and specific so
 # legitimate nodes containing generic words such as "traffic" are not removed.
@@ -278,7 +278,8 @@ def inject_clash(content, providers, platform, shared=False):
     if platform == 'mihomo':
         general_economy = r'实验性|(?:^|[^.0-9])1x|流媒体'
         economy_filter = (
-            r'(?i)^(?:(?!(?:👥|💔) ).*(?:' + general_economy + r')|'
+            r'(?i)^(?:👥 .*?(?<![.0-9])1x(?![.0-9a-z])|'
+            r'🕳️ .*Fusion|(?!(?:👥|💔) ).*(?:' + general_economy + r')|'
             r'💔 .*流媒体)'
         )
         for name, prefix in (('FlowerCloud', '🌹 '), ('oixCloud', '🕳️ '),
@@ -305,10 +306,9 @@ def inject_clash(content, providers, platform, shared=False):
         shared_use = ', '.join(providers)
         regular_use = ', '.join(name for name in providers
                                if shared or name not in ('LiangXin', 'Maying'))
-        economy_use = ', '.join(name for name in providers if name not in ('oixCloud', 'Maying'))
         content = content.replace('[__USE_regional__]', f'[{regular_use}]')
         content = content.replace('[__USE_manual__]',   f'[{shared_use}]')
-        content = content.replace('[__USE_economy__]',  f'[{economy_use}]')
+        content = content.replace('[__USE_economy__]',  f'[{shared_use}]')
         content = content.replace('[__USE_shared__]',   f'[{regular_use}]')
     else:
         content = content.replace('[__USE_regional__]', f'[{use_list(providers, "regional")}]')
@@ -332,7 +332,10 @@ def guard_group_regions(content, shared=False):
             if group.get('use'):
                 current = group.get('filter', '').replace('(?i)', '')
                 region_guard = rf'(?=.*(?:{region_filter}))'
-                if not shared and group['name'] in ('🎛️ 手动切换', '💰 省流节点'):
+                if group['name'] == '💰 省流节点':
+                    economy_regions = ECONOMY_REGION_FILTER.removeprefix('(?i)')
+                    region_guard = rf'(?=.*{economy_regions})'
+                elif not shared and group['name'] == '🎛️ 手动切换':
                     region_guard = rf'(?:(?=(?:👥|💔) )|{region_guard})'
                 combined = rf'(?i)^{region_guard}'
                 if current:
