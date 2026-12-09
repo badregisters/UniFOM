@@ -273,9 +273,9 @@ def flatten_shared_groups(content):
 def tested_media_filters():
     """Exact node names with matching YouTube Premium region in the 2026-12-09 test."""
     maying_regions = (
-        ('HK', '🇭🇰', (*range(302, 311), *range(401, 411))),
-        ('JP', '🇯🇵', (*range(332, 336), *range(432, 436))),
-        ('SG', '🇸🇬', (*range(350, 354), *range(450, 454))),
+        ('HK', '🇭🇰', range(401, 411)),
+        ('JP', '🇯🇵', range(432, 436)),
+        ('SG', '🇸🇬', range(450, 454)),
     )
     maying = '|'.join(
         re.escape(f'{flag} V{number}U-1X-BGP-{region}-NF')
