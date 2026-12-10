@@ -20,7 +20,7 @@ proxy-groups:
   # 实测锚点 2026-09-27: 香港 baseline≈73ms σ=3ms / 美国 baseline≈262ms σ=4ms
   - {name: 📡 自动测速, type: url-test, tolerance: 20, use: [__USE_regional__]}
   - {name: 🎛️ 手动切换, type: select, use: [__USE_manual__]}
-  - {name: 🧠 AI 服务, type: select, proxies: [🇯🇵 日本·优选, 🇹🇼 台湾·优选, 🇺🇸 美国·优选, 🇸🇬 狮城·优选, 🎛️ 手动切换]}
+  - {name: 🧠 AI 服务, type: select, proxies: [__AI_REGION_CHOICES__, 🇸🇬 狮城·优选, 🎛️ 手动切换]}
   - {name: 🎬 影音节点, type: url-test, tolerance: 20, filter: '__ECONOMY_FILTER__', use: [__USE_economy__]}
   - {name: 🚄 Speedtest, type: select, proxies: [🎯 全球直连, 📡 自动测速, 🎛️ 手动切换, 🇭🇰 香港节点, 🇹🇼 台湾节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇸 美国节点, 🇬🇧 英国节点, 🇺🇳 小众节点]}
   - {name: ▶️ 油管视频, type: select, proxies: [🎬 影音节点, 🚀 节点选择, 🎛️ 手动切换, 🇭🇰 香港节点, 🇹🇼 台湾节点, 🇯🇵 日本节点, 🇸🇬 狮城节点, 🇺🇸 美国节点, 🇬🇧 英国节点, 🇺🇳 小众节点]}

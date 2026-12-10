@@ -289,8 +289,11 @@ def tested_media_filters():
 
 def inject_clash(content, providers, platform, shared=False):
     """Replace all generation markers in base.yaml content."""
+    ai_choices = ['🇯🇵 日本·优选', '🇹🇼 台湾·优选', '🇺🇸 美国·优选']
     if platform == 'mihomo':
         providers = {name: dict(info) for name, info in providers.items()}
+        ai_choices.insert(0, ai_choices.pop())
+    content = content.replace('__AI_REGION_CHOICES__', ', '.join(ai_choices))
     economy_filter = r'实验性|(?i)(^|[^.0-9])1x|流媒体'
     if platform == 'mihomo':
         general_economy = r'实验性|(?:^|[^.0-9])1x|流媒体'
