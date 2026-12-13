@@ -1,5 +1,7 @@
 # NanoPi R4S 私有 LuCI 升级包交接
 
+本文记录历史产物。以后制作 R2S、R4S 和 UTM 的 OpenWrt 固件，按 [新版制作交接](HANDOFF_OPENWRT_FIRMWARE.md) 执行；不沿用本文的 R2S 迁移底稿作为配置基准。
+
 日期：2026-12-01。适用于标准版 NanoPi R4S（`friendlyarm,nanopi-r4s`），不适用于 R4S Enterprise、R4SE 或 R2S。
 
 ## 产物和边界
