@@ -100,6 +100,14 @@ rule-providers:
     path: ./rule_provider/LocalAreaNetwork.yaml
     interval: 86400
 
+  LoyalsoldierReject:
+    type: http
+    behavior: domain
+    format: yaml
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt"
+    path: ./rule_provider/LoyalsoldierReject.yaml
+    interval: 86400
+
   UnBan:
     type: http
     behavior: classical
@@ -658,7 +666,7 @@ rules:
 
   # === rule-set full mount (GEOSITE + ACL4SSR + BM7) ===
   # 广告拦截必须排在所有宽口径规则集之前, 否则会被 ProxyGFWlist / ChinaMedia 抢走(实测 244/910 条)
-  - GEOSITE,category-ads-all,🛑 广告拦截 # v2fly 广告域名集合
+  - RULE-SET,LoyalsoldierReject,🛑 广告拦截
   - GEOSITE,googlefcm,📢 谷歌FCM # Google Firebase Cloud Messaging 推送服务
   - GEOSITE,telegram,✈️ 电报消息 # Telegram IP + 域名完整列表
   - GEOSITE,twitter,🐦 X # X / Twitter(含 x.com, twimg 等)
