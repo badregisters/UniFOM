@@ -619,14 +619,26 @@ rules:
   # === AutoDesk block ===
   - DOMAIN-SUFFIX,api.genuine-software.autodesk.com,REJECT
   - DOMAIN-SUFFIX,genuine-software2.autodesk.com,REJECT
-  # === Apple Intelligence / Siri AI (域名依据 Apple 官方 support.apple.com/en-us/101555) ===
-  # 须早于 apple 规则集与 17.0.0.0/8: 否则会被捞进 🍎 苹果服务(默认直连)
-  - DOMAIN,guzzoni.apple.com,✨ Siri AI                        # Siri 与听写请求
-  - DOMAIN-SUFFIX,smoot.apple.com,✨ Siri AI                   # 搜索建议(Siri/Spotlight/Lookup/Safari/News); 含 guzzoni.smoot
-  - DOMAIN-SUFFIX,siri.apple.com,✨ Siri AI                    # probe / seed* 等 Siri 端点
+  # AppleFlow: 基础 Siri 直连，云端请求单独分流，须早于通用 Apple 规则。
+  - DOMAIN-SUFFIX,guzzoni.apple.com,DIRECT # [Mihomo]
+  - DOMAIN-SUFFIX,siri.apple.com,DIRECT # [Mihomo]
+  - DOMAIN,dejavu.apple.com,DIRECT # [Mihomo]
+  - DOMAIN,sequoia.apple.com,DIRECT # [Mihomo]
+  - DOMAIN-SUFFIX,smoot.apple.com,DIRECT # [Mihomo]
+  - DOMAIN,guzzoni-apple-com.v.aaplimg.com,DIRECT # [Mihomo]
+  - DOMAIN,gspe1-ssl.ls.apple.com,✨ Siri AI # [Mihomo]
+  - DOMAIN,api-siri-prod.apple.com,✨ Siri AI # [Mihomo]
+  - DOMAIN-SUFFIX,issuer.apple.com,✨ Siri AI # [Mihomo]
+  - DOMAIN-SUFFIX,ropes.apple.com,✨ Siri AI # [Mihomo]
+  - DOMAIN-SUFFIX,app.apple.com,✨ Siri AI # [Mihomo]
+  - DOMAIN-SUFFIX,apple-relay.akamaized.net,✨ Siri AI # [Mihomo]
+  - DOMAIN-SUFFIX,ml.cdn-apple.com,🍎 苹果服务 # [Mihomo]
+  - DOMAIN,guzzoni.apple.com,✨ Siri AI # [Stash]
+  - DOMAIN-SUFFIX,smoot.apple.com,✨ Siri AI # [Stash]
+  - DOMAIN-SUFFIX,siri.apple.com,✨ Siri AI # [Stash]
   - DOMAIN-SUFFIX,siri.com,✨ Siri AI                          # Siri 主域
-  - DOMAIN,guzzoni-apple-com.v.aaplimg.com,✨ Siri AI          # guzzoni 的 aaplimg 别名
-  - DOMAIN-SUFFIX,ml.cdn-apple.com,✨ Siri AI                  # ML 模型分发
+  - DOMAIN,guzzoni-apple-com.v.aaplimg.com,✨ Siri AI # [Stash]
+  - DOMAIN-SUFFIX,ml.cdn-apple.com,✨ Siri AI # [Stash]
   - DOMAIN,gateway.icloud.com,✨ Siri AI                       # Apple Intelligence / PCC OHTTP 令牌签发网关
   - DOMAIN-SUFFIX,mask.icloud.com,✨ Siri AI                   # Apple OHTTP / Private Relay 入口
   - DOMAIN,mask-h2.icloud.com,✨ Siri AI                       # Apple OHTTP / Private Relay HTTP/2 入口
@@ -636,7 +648,7 @@ rules:
   - DOMAIN-SUFFIX,apple-relay.fastly-edge.com,✨ Siri AI       # Private Cloud Compute (含子域); 同上
   - DOMAIN-SUFFIX,cp4.cloudflare.com,✨ Siri AI                # PCC 连通性探测 (含子域); 同上
   - DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net,✨ Siri AI    # PCC 中继
-  - DOMAIN-SUFFIX,ls.apple.com,✨ Siri AI                      # PCC 与地区合规位置上下文(含 gspe1/gsp/gspe19/gspe35/gspe79-ssl)
+  - DOMAIN-SUFFIX,ls.apple.com,✨ Siri AI # [Stash]
   # === custom overrides end ===
 
   # === CN tech giants hardcoded direct (Tencent / Alibaba / ASN exemptions) ===

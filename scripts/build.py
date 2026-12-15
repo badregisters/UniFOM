@@ -403,11 +403,11 @@ def build_clash(platform, providers, suffix='', shared=False):
     meta   = parse_meta(platform_content)
     header = make_header(meta)
 
-    if platform == 'stash':
-        base = '\n'.join(
-            line for line in base.splitlines()
-            if not line.rstrip().endswith('# [Mihomo]')
-        ) + '\n'
+    excluded = '# [Mihomo]' if platform == 'stash' else '# [Stash]'
+    base = '\n'.join(
+        line for line in base.splitlines()
+        if not line.rstrip().endswith(excluded)
+    ) + '\n'
 
     combined = platform_content + '\n' + base
     combined = inject_clash(combined, providers, platform, shared)

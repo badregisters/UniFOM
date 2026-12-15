@@ -87,6 +87,26 @@ dns:
     - '+.t-mobile.com'
     - '+.12306.cn'
     - '+.12306.com'
+    # AppleFlow: 使用真实 DNS 应答，出站仍由 rules 决定。
+    - '+.guzzoni.apple.com'
+    - '+.siri.apple.com'
+    - 'dejavu.apple.com'
+    - 'sequoia.apple.com'
+    - '+.smoot.apple.com'
+    - 'guzzoni-apple-com.v.aaplimg.com'
+    - 'gspe1-ssl.ls.apple.com'
+    - 'api-siri-prod.apple.com'
+    - '+.issuer.apple.com'
+    - '+.ropes.apple.com'
+    - '+.app.apple.com'
+    - '+.apple-relay.akamaized.net'
+    - '+.push.apple.com'
+    - 'mask-api.icloud.com'
+    - 'mask.icloud.com'
+    - 'mask-h2.icloud.com'
+    - '+.apple-relay.apple.com'
+    - '+.apple-relay.cloudflare.com'
+    - '+.apple-relay.fastly-edge.com'
 
   # DNS bootstrap anchor: forces kernel to resolve DoH endpoints below via plain UDP 53 — cold-start prerequisite
   default-nameserver:
