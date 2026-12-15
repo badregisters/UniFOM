@@ -627,6 +627,7 @@ rules:
   - DOMAIN-SUFFIX,smoot.apple.com,DIRECT # [Mihomo]
   - DOMAIN,guzzoni-apple-com.v.aaplimg.com,DIRECT # [Mihomo]
   - DOMAIN,gspe1-ssl.ls.apple.com,✨ Siri AI # [Mihomo]
+  - DOMAIN,gspe1-ssl.ls.apple.com.edgesuite.net,✨ Siri AI # [Mihomo]
   - DOMAIN,api-siri-prod.apple.com,✨ Siri AI # [Mihomo]
   - DOMAIN-SUFFIX,issuer.apple.com,✨ Siri AI # [Mihomo]
   - DOMAIN-SUFFIX,ropes.apple.com,✨ Siri AI # [Mihomo]

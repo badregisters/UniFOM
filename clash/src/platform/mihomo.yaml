@@ -95,6 +95,9 @@ dns:
     - '+.smoot.apple.com'
     - 'guzzoni-apple-com.v.aaplimg.com'
     - 'gspe1-ssl.ls.apple.com'
+    # macOS may resolve each CNAME separately. Keep the entire chain on real IPs.
+    - 'gspe1-ssl.ls.apple.com.edgesuite.net'
+    - 'a1366.dscapi6.akamai.net'
     - 'api-siri-prod.apple.com'
     - '+.issuer.apple.com'
     - '+.ropes.apple.com'
