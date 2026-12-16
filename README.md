@@ -6,18 +6,18 @@
 ![platform](https://img.shields.io/badge/Platform-Clash%20%7C%20Shadowrocket-lightgrey?style=flat-square)
 ![stash](https://img.shields.io/badge/Stash-discontinued-red?style=flat-square)
 
-多平台代理客户端分流规则配置统一仓库 · Unified multi-client proxy traffic-splitting configurations
+UniFOM 维护 OpenClash（Mihomo）个人版、共享版和 Shadowrocket 分流配置。当前源码版本：**OC v1.5.8 / SR v1.4.7**（2026-12-16）。[更新日志](CHANGELOG.md)
 
 ---
 
 | 特性 | 说明 |
 |:-----|:-----|
-| DNS 安全 | DoH 全程加密，严格隔离境内/境外解析路径，防 DNS 泄漏与运营商劫持 |
+| DNS 分流 | 按域名选择解析路径，保留必要的真实 IP 例外；[在实际设备上验证 DNS](docs/build-validation.md) |
 | 精细化分流 | AI、金融、支付、加密货币、流媒体、VoWiFi 独立策略组，减少误判 |
 | 节点防抖 | url-test 容差按池计算 `4σ ≤ tol ≤ 0.25×baseline`：近距离池 20ms / 远距离池 50ms |
 | 冷启动生存 | GitHub 域名硬编码 + 多级 DNS 兜底（nameserver-policy → fallback），弱网维持基础可用 |
 | 工业化规则集 | GEOSITE/GEOIP 优先，按需混用 BM7 / Loyalsoldier / ACL4SSR |
-| 多平台统一 | Shadowrocket、Mihomo (OpenClash)、Stash 共享规则体系，差异仅在平台头部 |
+| 多平台维护 | OC 和 SR 对齐主要服务的分流目标，节点筛选和 DNS 实现按客户端区分。Stash 已停止维护 |
 | 在线生成器 | 订阅链接纯浏览器内处理，不经过任何服务器，无泄露风险 |
 
 ---
@@ -35,8 +35,9 @@
 
 **本地构建（Clash）**：
 1. 复制 `clash/src/secrets.example.yaml` → `clash/src/secrets.yaml`，填写机场订阅链接
-2. `pip install -r requirements.txt && python3 scripts/build.py`
-3. 输出文件分别位于 `clash/openclash/dist/` 和 `clash/stash/dist/`
+2. 安装依赖：`pip install -r requirements.txt`
+3. 仅本地生成：`python3 scripts/build.py oc oc-shared --no-sync`
+4. 个人版 `UniFOM.yaml` 和共享版 `UniFOM-shared.yaml` 位于 `clash/openclash/dist/`。文件包含私有订阅地址，不要公开分享。
 
 ---
 
@@ -47,19 +48,21 @@
 | 策略组 | 类型 | 说明 |
 |:-------|:----:|:-----|
 | 🚀 节点选择 | select | 主入口，手动选择或委托子组 |
-| 📡 自动测速 | url-test 50ms | `regional` 标签机场节点中最优选 |
+| 📡 自动测速 | url-test 20ms | 按延迟选择节点，不验证服务地区或账户权限 |
 | 🎛️ 手动切换 | select | 全量节点手动选 |
-| 🎬 影音节点 | url-test | OC 仅限香港、台湾、日本、新加坡、美国；魅影只匹配 1X，良心云仅限香港、日本，oixCloud 和良心云均不限制关键词 |
+| 🎬 影音节点 | url-test | OC 按机场筛选，SR 按节点名匹配，详见下文 |
 | 🚄 Speedtest | select | 测速专用，默认直连（避免节点带宽干扰读数） |
 | 🐟 漏网之鱼 | select | 未匹配流量的最终 fallback |
 | 🎯 全球直连 | select | 强制直连 |
 | 🛑 广告拦截 | select | 默认 REJECT |
+| 🛡️ 隐私保护 | select | 默认 REJECT，独立控制选定的手机遥测域名 |
+| 🍏 Apple 遥测 | select | 默认跟随苹果服务，可单独切换为 REJECT |
 
 ### 地区
 
 OC 各地区组采用单层 `url-test`，在该地区的机场节点之间直接测速择优，不再区分“优选/标准”。个人版的自动测速和地区组使用花云、oixCloud。节点来源前缀为花云 🌹、oixCloud 🕳️、魅影 👥、良心云 💔，保留原始节点名。OC 排除订阅提示等伪节点，通过 `secrets.yaml` 的 `oc` 字段控制机场是否纳入个人版。
 
-个人版的魅影和良心云仅加入手动切换和影音节点；手动切换保留全部真实节点，影音组同时执行关键词筛选和五地限制。`oc-shared` 只加载标记为 `shared: true` 的魅影和良心云，影音组同样执行五地限制。Stash 历史目标保留原有分层。
+个人版的魅影和良心云仅加入手动切换和影音节点，不参与常规地区测速。共享版仅加载标记为 `shared: true` 的机场，当前为魅影和良心云。手动切换不套用影音筛选。
 
 | 🇭🇰 香港 | 🇹🇼 台湾 | 🇯🇵 日本 | 🇸🇬 狮城 | 🇺🇸 美国 | 🇬🇧 英国 | 🇺🇳 小众 |
 |:------:|:------:|:------:|:------:|:------:|:------:|:------:|
@@ -67,13 +70,26 @@ OC 各地区组采用单层 `url-test`，在该地区的机场节点之间直接
 
 OC 仅保留 13 个地区：香港、台湾、日本、新加坡、美国、英国、德国、土耳其、印度、法国、阿根廷、喀麦隆、冰岛。前六个设常用地区组；`🇺🇳 小众` 从当前版本全部机场筛选后七个地区，保持手动选择。
 
-OC 在机场 provider 和引用节点的策略组两处执行地区白名单；省流及地区组的原有条件与白名单同时满足才入选。Mihomo 下载缓存仍保留机场原始完整响应，不能用缓存 YAML 是否包含某节点来判断运行筛选是否生效。
+OC 在机场 provider 和引用节点的策略组两处执行地区白名单。Mihomo 下载缓存保留机场原始响应，判断筛选效果应查看运行中的策略组。
+
+### 影音节点
+
+OC 影音组仅限香港、台湾、日本、新加坡、美国。个人版与共享版对同一机场使用相同条件。以下名单只影响影音组，不删除手动切换中的节点：
+
+| 机场 | OC 影音筛选 |
+|:--|:--|
+| 花云 | 实验性、1X 或流媒体 |
+| oixCloud | 台湾、日本、新加坡的 Fusion |
+| 魅影 | 香港 V401U–V410U、日本 V432U–V435U、新加坡 V450U–V453U，精确匹配 1X-BGP 节点名 |
+| 良心云 | 日本专线 01、02、04 和台湾高速 02，精确匹配 BGP 流媒体节点名 |
+
+魅影和良心云名单依据 2026-12-09 的 YouTube Premium 地区实测，不保证长期可用。SR 根据节点名中的地区和系列关键字筛选，不使用 OC 的精确名单。
 
 ### 服务
 
 | 策略组 | 默认节点 | 类别 |
 |:-------|:---------|:-----|
-| 🧠 AI 服务 | 台湾·优选 → 日本·优选 → 美国·优选 → 狮城·优选 → 手动切换 | AI |
+| 🧠 AI 服务 | 美国节点 → 日本节点 → 台湾节点 → 狮城节点 → 手动切换 | AI |
 | ▶️ 油管视频 | 影音节点 | 流媒体 |
 | 🎥 奈飞视频 | 影音节点 | 流媒体 |
 | 📱 TikTok | 影音节点 | 流媒体 |
@@ -85,9 +101,9 @@ OC 在机场 provider 和引用节点的策略组两处执行地区白名单；�
 | 🎶 网易音乐 | 全球直连 | 国内媒体 |
 | ✈️ 电报消息 | 美国节点 | 社交 |
 | 🐦 X | 美国节点 | 社交 |
-| 🍎 苹果服务 | 全球直连（OC） | 平台 |
-| ✨ Siri AI | 日本节点 | AI |
-| 🪟 微软服务 | 全球直连（OC） | 平台 |
+| 🍎 苹果服务 | 全球直连 | 平台 |
+| ✨ Siri AI | 美国节点 → 台湾节点 → 日本节点 → 狮城节点 → 香港节点 → 手动切换 → 全球直连 | AI |
+| 🪟 微软服务 | 全球直连 | 平台 |
 | ☁️ 微软云盘 | 节点选择 | 平台 |
 | 🎮 游戏平台 | 香港 → 狮城 → 台湾 → 日本 → 节点选择 → 手动切换 → 全球直连 | 游戏 |
 | 🏦 香港金融 | 香港节点 | 金融 |
@@ -99,6 +115,13 @@ OC 在机场 provider 和引用节点的策略组两处执行地区白名单；�
 | 📇 HTTPDNS | REJECT | 安全 |
 
 ---
+
+## 分流说明
+
+- 表中箭头表示手动选择组的候选顺序，不是自动故障切换。新导入默认选第一项，已有设备可能保留上次选择。美国节点在区域内自动测速，不锁定单个出口。
+- OC 通过 `google-gemini` 将 Gemini 和 Antigravity 的 `daily-cloudcode-pa.googleapis.com` 分到 AI 服务组，没有为单个产品锁定节点。
+- 基础 Siri 请求直连，指定地区探测和中继走 Siri AI，模型下载跟随苹果服务。真实 IP 例外不等于强制直连。
+- [UTM 日常维护](docs/HANDOFF_UTM_OPENCLASH_MAINTENANCE.md) · [OpenClash 维护技能](skills/openwrt-openclash-maintain/SKILL.md) · [私有固件制作](docs/HANDOFF_OPENWRT_FIRMWARE.md)
 
 ## 规则优先级
 
