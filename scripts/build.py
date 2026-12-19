@@ -270,19 +270,6 @@ def flatten_shared_groups(content):
     )
     return pattern.sub(lambda _: SHARED_PROVIDER_GROUPS, content)
 
-def tested_maying_filter():
-    """Exact node names with matching YouTube Premium region in the 2026-12-09 test."""
-    maying_regions = (
-        ('HK', '🇭🇰', range(401, 411)),
-        ('JP', '🇯🇵', range(432, 436)),
-        ('SG', '🇸🇬', range(450, 454)),
-    )
-    maying = '|'.join(
-        re.escape(f'{flag} V{number}U-1X-BGP-{region}-NF')
-        for region, flag, numbers in maying_regions for number in numbers
-    )
-    return rf'👥 (?:{maying})$'
-
 
 def inject_clash(content, providers, platform, shared=False):
     """Replace all generation markers in base.yaml content."""
@@ -301,7 +288,7 @@ def inject_clash(content, providers, platform, shared=False):
             if 'oixCloud' in providers else ''
         )
         general_exclusions = '👥|💔|🕳️' if oix_fusion else '👥|💔'
-        maying_filter = tested_maying_filter()
+        maying_filter = r'👥 .*\bV4[0-9]{2}U\b.*[^.0-9]1x(?![.0-9a-z])'
         economy_filter = (
             rf'(?i)^(?:{maying_filter}|'
             + oix_fusion + rf'(?!(?:{general_exclusions}) ).*(?:' + general_economy + r')|'
