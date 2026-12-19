@@ -36,7 +36,8 @@ UniFOM 维护 OpenClash（Mihomo）个人版、共享版和 Shadowrocket 分流�
 **本地构建（Clash）**：
 1. 复制 `clash/src/secrets.example.yaml` → `clash/src/secrets.yaml`，填写机场订阅链接
 2. 安装依赖：`pip install -r requirements.txt`
-3. 仅本地生成：`python3 scripts/build.py oc oc-shared --no-sync`
+3. 仅本地生成：`python3 scripts/build.py oc oc-private oc-shared --no-sync`
+   `oc-private` 生成含 oixCloud 的 `UniFOM-Private.yaml`，独立发布到 `OC_PRIVATE_GIST_ID`（或本机忽略文件 `clash/src/.oc-private-gist-id`）指定的非公开 Gist。
 4. 个人版 `UniFOM.yaml` 和共享版 `UniFOM-shared.yaml` 位于 `clash/openclash/dist/`。文件包含私有订阅地址，不要公开分享。
 
 ---
@@ -60,9 +61,9 @@ UniFOM 维护 OpenClash（Mihomo）个人版、共享版和 Shadowrocket 分流�
 
 ### 地区
 
-OC 各地区组采用单层 `url-test`，在该地区的机场节点之间直接测速择优，不再区分“优选/标准”。个人版的自动测速和地区组使用花云、oixCloud。节点来源前缀为花云 🌹、oixCloud 🕳️、魅影 👥、良心云 💔，保留原始节点名。OC 排除订阅提示等伪节点，通过 `secrets.yaml` 的 `oc` 字段控制机场是否纳入个人版。
+OC 各地区组采用单层 `url-test`，在该地区的机场节点之间直接测速择优，不再区分“优选/标准”。节点来源前缀为花云 🌹、oixCloud 🕳️、魅影 👥、良心云 💔，保留原始节点名。OC 排除订阅提示等伪节点，通过 `secrets.yaml` 的 `oc` 字段控制机场是否纳入个人版。
 
-个人版的魅影和良心云仅加入手动切换和影音节点，不参与常规地区测速。共享版仅加载标记为 `shared: true` 的机场，当前为魅影和良心云。手动切换不套用影音筛选。
+原个人版排除 oixCloud，自动测速和地区组仅使用花云；Private 版使用花云和 oixCloud。两版的魅影和良心云仅加入手动切换和影音节点，不参与常规地区测速。共享版仅加载标记为 `shared: true` 的机场，当前为魅影和良心云。手动切换不套用影音筛选。
 
 | 🇭🇰 香港 | 🇹🇼 台湾 | 🇯🇵 日本 | 🇸🇬 狮城 | 🇺🇸 美国 | 🇬🇧 英国 | 🇺🇳 小众 |
 |:------:|:------:|:------:|:------:|:------:|:------:|:------:|
@@ -79,7 +80,7 @@ OC 影音组仅限香港、台湾、日本、新加坡、美国。个人版与�
 | 机场 | OC 影音筛选 |
 |:--|:--|
 | 花云 | 实验性、1X 或流媒体 |
-| oixCloud | 台湾、日本、新加坡的 Fusion |
+| oixCloud（仅 Private） | 台湾、日本、新加坡的 Fusion |
 | 魅影 | 上述五个地区的 V4xxU 系列 1X 节点，不限具体编号和线路 |
 | 良心云 | 上述五个地区的全部有效节点，不限编号、线路或「流媒体」标签 |
 

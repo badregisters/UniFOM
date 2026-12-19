@@ -5,6 +5,7 @@
 
 # 含真实订阅链接，禁止提交
 clash/src/secrets.yaml
+clash/src/.oc-private-gist-id
 
 # 跨机器交接笔记（可能包含 secrets.yaml 内容），禁止提交
 HANDOFF.md

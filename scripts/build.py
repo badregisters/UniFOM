@@ -12,7 +12,8 @@
 #   shadowrocket/src/base.conf     - SR config template
 #
 # Outputs:
-#   clash/openclash/dist/UniFOM.yaml        - deployable OC config, all providers (gitignored, local only)
+#   clash/openclash/dist/UniFOM.yaml        - OC without oixCloud
+#   clash/openclash/dist/UniFOM-Private.yaml - all enabled OC providers
 #   clash/openclash/dist/UniFOM-shared.yaml - deployable OC config, shared providers only (gitignored, local only)
 #   clash/stash/dist/UniFOM.yaml            - deployable Stash config (gitignored, local only)
 #   shadowrocket/dist/UniFOM.conf           - deployable SR config (in git)
@@ -370,7 +371,8 @@ def build_clash(platform, providers, suffix='', shared=False):
     if platform == 'mihomo':
         output_path = OUTPUT_ROOT / f'clash/openclash/dist/UniFOM{suffix}.yaml'
         label    = f'OC{suffix}' if suffix else 'OC'
-        gist_env = 'OC_SHARED_GIST_ID' if suffix else 'OC_GIST_ID'
+        gist_env = {'': 'OC_GIST_ID', '-shared': 'OC_SHARED_GIST_ID',
+                    '-Private': 'OC_PRIVATE_GIST_ID'}[suffix]
     elif platform == 'stash':
         output_path = OUTPUT_ROOT / f'clash/stash/dist/UniFOM{suffix}.yaml'
         label    = f'Stash{suffix}' if suffix else 'Stash'
@@ -408,6 +410,13 @@ def build_clash(platform, providers, suffix='', shared=False):
 
     if gist_env and SYNC_GIST:
         gist_id = os.environ.get(gist_env)
+        if suffix == '-Private' and not gist_id:
+            private_id = ROOT / 'clash/src/.oc-private-gist-id'
+            if private_id.is_file():
+                gist_id = private_id.read_text().strip()
+        if suffix == '-Private' and gist_id and gist_id in (
+                os.getenv('OC_GIST_ID'), os.getenv('OC_SHARED_GIST_ID')):
+            raise ValueError('Private Gist must be separate from OC and shared')
         if gist_id:
             result = subprocess.run(
                 ['gh', 'gist', 'edit', gist_id, '--filename', output_path.name, str(output_path)],
@@ -453,7 +462,8 @@ def build_sr(providers):
     return True
 
 TARGETS = {
-    'oc':        lambda p: build_clash('mihomo', {k: v for k, v in p.items() if v['oc']}),
+    'oc':        lambda p: build_clash('mihomo', {k: v for k, v in p.items() if v['oc'] and k != 'oixCloud'}),
+    'oc-private': lambda p: build_clash('mihomo', {k: v for k, v in p.items() if v['oc']}, suffix='-Private'),
     'oc-shared': lambda p: build_clash('mihomo', {k: v for k, v in p.items() if v['shared']}, suffix='-shared', shared=True),
     'stash':     lambda p: build_clash('stash', {k: v for k, v in p.items() if v['full']}),
     'sr':        lambda p: build_sr({k: v for k, v in p.items() if v['full']}),
