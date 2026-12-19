@@ -270,7 +270,7 @@ def flatten_shared_groups(content):
     )
     return pattern.sub(lambda _: SHARED_PROVIDER_GROUPS, content)
 
-def tested_media_filters():
+def tested_maying_filter():
     """Exact node names with matching YouTube Premium region in the 2026-12-09 test."""
     maying_regions = (
         ('HK', '🇭🇰', range(401, 411)),
@@ -281,10 +281,7 @@ def tested_media_filters():
         re.escape(f'{flag} V{number}U-1X-BGP-{region}-NF')
         for region, flag, numbers in maying_regions for number in numbers
     )
-    liangxin = '|'.join(re.escape(name + '|BGP|流媒体') for name in (
-        '🇯🇵日本专线01', '🇯🇵日本专线02', '🇯🇵日本专线04', '🇨🇳台湾高速02',
-    ))
-    return rf'👥 (?:{maying})$', rf'💔 (?:{liangxin})$'
+    return rf'👥 (?:{maying})$'
 
 
 def inject_clash(content, providers, platform, shared=False):
@@ -304,11 +301,11 @@ def inject_clash(content, providers, platform, shared=False):
             if 'oixCloud' in providers else ''
         )
         general_exclusions = '👥|💔|🕳️' if oix_fusion else '👥|💔'
-        maying_filter, liangxin_filter = tested_media_filters()
+        maying_filter = tested_maying_filter()
         economy_filter = (
             rf'(?i)^(?:{maying_filter}|'
             + oix_fusion + rf'(?!(?:{general_exclusions}) ).*(?:' + general_economy + r')|'
-            + liangxin_filter + ')'
+            + r'💔 .+)'
         )
         for name, prefix in (('FlowerCloud', '🌹 '), ('oixCloud', '🕳️ '),
                              ('Maying', '👥 '), ('LiangXin', '💔 ')):
