@@ -32,26 +32,36 @@ def export_copy(project, desktop):
         return target
 
 
+def read_config(path):
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError
+    return data
+
+
 def check(desktop, project):
-    for path in (desktop, project):
+    path = desktop
+    try:
+        copies = sorted(p for p in desktop.iterdir()
+                        if p.name == "secrets.yaml" or p.match("secrets-*.yaml"))
+        if not copies:
+            return 0
+        path = project
+        current = read_config(project)
+    except (OSError, ValueError, yaml.YAMLError):
+        print(f"Cannot read or parse: {path}", file=sys.stderr)
+        return 2
+
+    status = 0
+    for path in copies:
         try:
-            data = yaml.safe_load(path.read_text(encoding="utf-8"))
-            if not isinstance(data, dict):
-                raise ValueError
-        except FileNotFoundError:
-            if path == desktop:
-                return 0
-            print(f"Missing: {path}", file=sys.stderr)
-            return 2
+            if read_config(path) != current:
+                print(f"Different: {path.name}", file=sys.stderr)
+                status = max(status, 1)
         except (OSError, ValueError, yaml.YAMLError):
-            print(f"Cannot read or parse: {path}", file=sys.stderr)
-            return 2
-        if path == desktop:
-            candidate = data
-    if candidate != data:
-        print("secrets.yaml differs: use the project or desktop version?", file=sys.stderr)
-        return 1
-    return 0
+            print(f"Cannot read or parse: {path.name}", file=sys.stderr)
+            status = 2
+    return status
 
 
 if __name__ == "__main__":
@@ -62,4 +72,4 @@ if __name__ == "__main__":
     if parser.parse_args().export:
         print(export_copy(project, desktop))
     else:
-        sys.exit(check(desktop / "secrets.yaml", project))
+        sys.exit(check(desktop, project))
