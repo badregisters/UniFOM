@@ -1,8 +1,35 @@
-"""Compare the desktop and project YAML without printing private values."""
+"""Export or compare subscriptions without printing private values."""
+import argparse
+from datetime import datetime
+from itertools import count
+import os
 from pathlib import Path
+import socket
 import sys
 
 import yaml
+
+
+def export_copy(project, desktop):
+    data = project.read_bytes()
+    host = socket.gethostname().split(".")[0]
+    stem = f"secrets-{host}-{datetime.now():%Y%m%d-%H%M%S}"
+    for number in count():
+        suffix = f"-{number}" if number else ""
+        target = desktop / f"{stem}{suffix}.yaml"
+        try:
+            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            continue
+        try:
+            with os.fdopen(fd, "wb") as out:
+                out.write(data)
+            if target.read_bytes() != data or project.read_bytes() != data:
+                raise OSError("Subscription changed or copy verification failed")
+        except OSError:
+            target.unlink(missing_ok=True)
+            raise
+        return target
 
 
 def check(desktop, project):
@@ -28,5 +55,11 @@ def check(desktop, project):
 
 
 if __name__ == "__main__":
-    sys.exit(check(Path.home() / "Desktop/secrets.yaml",
-                   Path(__file__).resolve().parents[1] / "clash/src/secrets.yaml"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export", action="store_true", help="Export a verified desktop copy")
+    desktop = Path.home() / "Desktop"
+    project = Path(__file__).resolve().parents[1] / "clash/src/secrets.yaml"
+    if parser.parse_args().export:
+        print(export_copy(project, desktop))
+    else:
+        sys.exit(check(desktop / "secrets.yaml", project))

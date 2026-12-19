@@ -1,6 +1,11 @@
 # UniFOM — Codex 工作规范
 
-## 修改前检查订阅配置
+## 第一步：导出修改后的订阅配置
+
+- 每次创建、编辑、替换或通过脚本更新项目的 `clash/src/secrets.yaml` 后，立即执行 `python3 scripts/check_secrets.py --export`，不等构建或发布。只读或未修改时不导出。
+- 桌面副本为 `secrets-主机名-YYYYMMDD-HHMMSS.yaml`，重名追加序号，保留已有文件。校验失败时暂停并说明，不得声称已备份。导出不替代下方检查。
+
+## 第二步：修改前检查订阅配置
 
 - 每次开始修改 UniFOM 前，以及构建或发布前，执行 `python3 scripts/check_secrets.py`。仅检查当前用户桌面上确切名为 `secrets.yaml` 的文件，不匹配带日期的副本。
 - 退出码 0 时静默继续。退出码 1 时暂停，询问用户本次使用项目版还是桌面版；同一任务中两份内容均未变化时不重复询问。不得按修改时间自行选择、覆盖或删除。选择桌面版构建时用 `--secrets "$HOME/Desktop/secrets.yaml"`。
