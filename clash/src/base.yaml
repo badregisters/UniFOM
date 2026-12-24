@@ -74,6 +74,20 @@ proxy-groups:
   # [proxy-provider-groups end]
 
 rule-providers:
+  BBC-iPlayer:
+    type: inline
+    behavior: classical
+    payload:
+      - DOMAIN,open.live.bbc.co.uk
+      - DOMAIN,vod-dash-uk-live.akamaized.net
+      - DOMAIN,vod-hls-uk-live.akamaized.net
+      - DOMAIN,vod-sub-uk-live.akamaized.net
+      - DOMAIN,vod-thumb-uk-live.akamaized.net
+      - DOMAIN,vs-cmaf-push-uk-live.akamaized.net
+      - DOMAIN,ve-dash-uk-live.akamaized.net
+      - DOMAIN,ve-uhd-push-uk-live.akamaized.net
+      - DOMAIN,vs-hls-push-uk-live.akamaized.net
+      - DOMAIN,vs-hls-pushb-uk-live.akamaized.net
   ProxyMedia:
     type: http
     behavior: classical
@@ -699,6 +713,7 @@ rules:
   - GEOSITE,steam,🎮 游戏平台 # Steam(含 CDN 域名)
   - RULE-SET,Speedtest,🚄 Speedtest # 测速服务(Ookla Speedtest / Fast.com 等)
   - GEOSITE,bahamut,📺 巴哈姆特 # 巴哈姆特动画疯(锁台湾 IP); 须早于 ProxyMedia — Classical 版含 bahamut.com.tw, 排后面会被全吃
+  - RULE-SET,BBC-iPlayer,🇬🇧 英国节点
   - RULE-SET,ProxyMedia,🌍 国外媒体 # blackmatrix7 国外流媒体规则集(非上述专项)
   - GEOSITE,google-cn,🎯 全球直连 # Google 在中国大陆提供服务的域名(dl.google.com 等); 须早于 ProxyGFWlist, 否则 72% 被抢去走代理
   - RULE-SET,ProxyGFWlist,🚀 节点选择 # ACL4SSR GFW 被封域名列表
