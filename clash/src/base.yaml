@@ -715,7 +715,7 @@ rules:
   - GEOSITE,bahamut,📺 巴哈姆特 # 巴哈姆特动画疯(锁台湾 IP); 须早于 ProxyMedia — Classical 版含 bahamut.com.tw, 排后面会被全吃
   - RULE-SET,BBC-iPlayer,🇬🇧 英国节点
   - RULE-SET,ProxyMedia,🌍 国外媒体 # blackmatrix7 国外流媒体规则集(非上述专项)
-  - GEOSITE,google-cn,🎯 全球直连 # Google 在中国大陆提供服务的域名(dl.google.com 等); 须早于 ProxyGFWlist, 否则 72% 被抢去走代理
+  - GEOSITE,google,🚀 节点选择 # [Mihomo]
   - RULE-SET,ProxyGFWlist,🚀 节点选择 # ACL4SSR GFW 被封域名列表
   - GEOSITE,bilibili,📺 哔哩哔哩 # 哔哩哔哩(含港澳台域名)
   - RULE-SET,NetEaseMusic,🎶 网易音乐 # 网易云音乐; 须早于 ChinaMedia, 否则 40% 被抢去国内媒体组
