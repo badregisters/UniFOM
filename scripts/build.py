@@ -322,7 +322,7 @@ def inject_clash(content, providers, platform, shared=False):
         content = content.replace('[__USE_regional__]', f'[{regular_use}]')
         content = content.replace('[__USE_manual__]',   f'[{shared_use}]')
         content = content.replace('[__USE_economy__]',  f'[{shared_use}]')
-        content = content.replace('[__USE_shared__]',   f'[{regular_use}]')
+        content = content.replace('[__USE_shared__]',   f'[{shared_use}]')
     else:
         content = content.replace('[__USE_regional__]', f'[{use_list(providers, "regional")}]')
         content = content.replace('[__USE_manual__]',   f'[{use_list(providers, "manual")}]')
