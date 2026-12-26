@@ -345,7 +345,7 @@ def guard_group_regions(content, shared=False):
             if group.get('use'):
                 current = group.get('filter', '').replace('(?i)', '')
                 region_guard = rf'(?=.*(?:{region_filter}))'
-                if group['name'] == '🎬 影音节点':
+                if group['name'] in ('📡 自动测速', '🎬 影音节点'):
                     economy_regions = ECONOMY_REGION_FILTER.removeprefix('(?i)')
                     region_guard = rf'(?=.*{economy_regions})'
                 elif not shared and group['name'] == '🎛️ 手动切换':
