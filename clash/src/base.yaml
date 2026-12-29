@@ -595,7 +595,6 @@ rules:
   - DOMAIN-SUFFIX,appsflyer.com,🎮 游戏平台
   - DOMAIN-SUFFIX,adjust.com,🎮 游戏平台
   - DOMAIN-SUFFIX,rayjump.com,🎮 游戏平台
-  - DOMAIN-KEYWORD,crashlytics,🎮 游戏平台
 
   # === sensitive assets routing (cross-border finance / crypto) ===
   - DOMAIN-SUFFIX,wise.com,🦉 Wise # Wise 国际转账; 不可写作 DOMAIN-KEYWORD,wise — 会误伤 otherwise/likewise/bitwise/cloudwise 等
@@ -712,6 +711,7 @@ rules:
   - GEOSITE,steam@cn,🎯 全球直连 # Steam 中国区 CDN, 直连提速
   - GEOSITE,steam,🎮 游戏平台 # Steam(含 CDN 域名)
   - RULE-SET,Speedtest,🚄 Speedtest # 测速服务(Ookla Speedtest / Fast.com 等)
+  - DOMAIN-SUFFIX,gvt1.com,🚀 节点选择
   - GEOSITE,bahamut,📺 巴哈姆特 # 巴哈姆特动画疯(锁台湾 IP); 须早于 ProxyMedia — Classical 版含 bahamut.com.tw, 排后面会被全吃
   - RULE-SET,BBC-iPlayer,🇬🇧 英国节点
   - RULE-SET,ProxyMedia,🌍 国外媒体 # blackmatrix7 国外流媒体规则集(非上述专项)
