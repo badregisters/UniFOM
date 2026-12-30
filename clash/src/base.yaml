@@ -79,6 +79,16 @@ rule-providers:
     behavior: classical
     payload:
       - DOMAIN,open.live.bbc.co.uk
+      - DOMAIN,www.bbc.co.uk
+      - DOMAIN,www.bbc.com
+      - DOMAIN,emp.bbci.co.uk
+      - DOMAIN,static.bbci.co.uk
+      - DOMAIN,static.files.bbci.co.uk
+      - DOMAIN,ichef.bbci.co.uk
+      - DOMAIN,nav.files.bbci.co.uk
+      - DOMAIN,mybbc.files.bbci.co.uk
+      - DOMAIN,idcta.api.bbc.co.uk
+      - DOMAIN,bag.api.bbc.co.uk
       - DOMAIN,vod-dash-uk-live.akamaized.net
       - DOMAIN,vod-hls-uk-live.akamaized.net
       - DOMAIN,vod-sub-uk-live.akamaized.net
