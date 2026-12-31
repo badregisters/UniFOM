@@ -399,6 +399,11 @@ def build_clash(platform, providers, suffix='', shared=False):
     combined = inject_clash(combined, providers, platform, shared)
     if platform == 'mihomo' and suffix == '-Private':
         combined = combined.replace('GEOSITE,google,🚀 节点选择', 'GEOSITE,google,🇺🇸 美国节点')
+        ai_rule = '  - RULE-SET,AI,🧠 AI 服务'
+        muse_rules = ('muse.ai', 'hatch-api.meta.ai', 'api.meta.ai', 'graph.meta.ai')
+        combined = combined.replace(ai_rule, ''.join(
+            f'  - DOMAIN,{host},🧠 AI 服务\n' for host in muse_rules
+        ) + ai_rule, 1)
     combined = strip_comments_and_collapse(combined)
     validate_text(combined, 'clash')
 
