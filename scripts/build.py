@@ -397,6 +397,8 @@ def build_clash(platform, providers, suffix='', shared=False):
 
     combined = platform_content + '\n' + base
     combined = inject_clash(combined, providers, platform, shared)
+    if platform == 'mihomo' and suffix == '-Private':
+        combined = combined.replace('GEOSITE,google,🚀 节点选择', 'GEOSITE,google,🇺🇸 美国节点')
     combined = strip_comments_and_collapse(combined)
     validate_text(combined, 'clash')
 
